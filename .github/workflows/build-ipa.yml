@@ -21,7 +21,9 @@ jobs:
           fi
           xcodebuild -version
           ls -la /Applications/Xcode*.app || true
-          brew install xcodegen
+          curl -sL https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip -o xcodegen.zip
+          unzip -q xcodegen.zip
+          echo "$PWD/xcodegen/bin" >> "$GITHUB_PATH"
 
       - name: Generate Xcode project
         run: |
