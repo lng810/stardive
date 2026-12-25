@@ -428,6 +428,10 @@ final class SessionController: ObservableObject {
 
     func clearTaps() { log.clearTaps() }
 
+    var recentLogs: [String] { Array(log.recent.reversed()) }
+
+    func clearLogs() { log.clearLines() }
+
     /// A snapshot for the debug server and for tests.
     func status() -> [String: Any] {
         let audio = mic.stats
