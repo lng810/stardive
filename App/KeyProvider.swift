@@ -19,13 +19,13 @@ case .turboWorker: .turboWorker
         }
     }
 
-    var dashboard: URL {
+    var dashboard: URL? {
         switch self {
         case .gemini: URL(string: "https://aistudio.google.com/api-keys")!
         case .openRouter: URL(string: "https://openrouter.ai/settings/keys")!
         case .soniox: URL(string: "https://console.soniox.com/")!
             
-case .turboWorker: URL(string: "https://spokenly-gemini-search.nglucas810.workers.dev/turbo/v1")!
+case .turboWorker: nil
 
         }
     }
