@@ -288,6 +288,10 @@ final class SessionController: ObservableObject {
             }
         case .apple:
             speechName = "apple"
+        case .turboWorker:
+            guard let key = SecretStore.get(.turboWorker) else { throw Failure.missingKey("Whisper Worker") }
+            recognizer = TurboWorkerSpeechRecognizer(apiKey: key)
+            speechName = "whisper-turbo-worker"
         case .openRouter(let model):
             guard let key = SecretStore.get(.openrouter) else { throw Failure.missingKey("OpenRouter") }
             recognizer = OpenRouterSpeechRecognizer(apiKey: key, model: model)
