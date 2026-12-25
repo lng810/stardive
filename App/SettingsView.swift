@@ -52,6 +52,8 @@ struct SettingsView: View {
                 Section("Diagnostics") {
                     NavigationLink("Recent taps") { RecentTapsView() }
                         .accessibilityIdentifier("recent-taps")
+                    NavigationLink("Recent logs") { RecentLogsView() }
+                        .accessibilityIdentifier("recent-logs")
                 }
             }
             .navigationTitle("Settings")
@@ -89,6 +91,54 @@ private struct RecentTapsView: View {
         }
         .navigationTitle("Recent taps")
         .onAppear { taps = session.recentTaps }
+    }
+}
+
+private struct RecentLogsView: View {
+    @EnvironmentObject private var session: SessionController
+    @State private var logs: [String] = []
+    @State private var copied = false
+
+    var body: some View {
+        List {
+            if logs.isEmpty {
+                Text("No logs yet").foregroundStyle(.secondary)
+            } else {
+                Section {
+                    Button(copied ? "Copied" : "Copy all logs") {
+                        UIPasteboard.general.string = logs.joined(separator: "\n")
+                        copied = true
+                    }
+                    Button("Clear logs", role: .destructive) {
+                        session.clearLogs()
+                        logs = []
+                        copied = false
+                    }
+                }
+                Section {
+                    ForEach(logs.indices, id: \.self) { index in
+                        Text(logs[index])
+                            .font(.caption.monospaced())
+                            .textSelection(.enabled)
+                    }
+                } footer: {
+                    Text("Newest first. Up to 400 entries stay in memory until the app quits.")
+                }
+            }
+        }
+        .navigationTitle("Recent logs")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Refresh", systemImage: "arrow.clockwise") {
+                    logs = session.recentLogs
+                    copied = false
+                }
+            }
+        }
+        .onAppear {
+            logs = session.recentLogs
+            copied = false
+        }
     }
 }
 
