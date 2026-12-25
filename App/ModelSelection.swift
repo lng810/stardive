@@ -55,13 +55,14 @@ enum ActionChoice: Equatable, RawRepresentable {
 }
 
 enum VoiceChoice: Hashable, RawRepresentable {
-    case automatic, soniox, apple
+    case automatic, soniox, turboWorker, apple
     case openRouter(OpenRouterSpeechRecognizer.Model)
 
     init?(rawValue: String) {
         switch rawValue {
         case "automatic": self = .automatic
         case "soniox": self = .soniox
+        case "turboWorker": self = .turboWorker
         case "apple": self = .apple
         default:
             guard let model = OpenRouterSpeechRecognizer.Model(rawValue: rawValue) else { return nil }
@@ -73,6 +74,7 @@ enum VoiceChoice: Hashable, RawRepresentable {
         switch self {
         case .automatic: "automatic"
         case .soniox: "soniox"
+        case .turboWorker: "turboWorker"
         case .apple: "apple"
         case .openRouter(let model): model.rawValue
         }
@@ -82,6 +84,7 @@ enum VoiceChoice: Hashable, RawRepresentable {
         switch self {
         case .automatic: "Automatic"
         case .soniox: "Soniox Realtime"
+        case .turboWorker: "Whisper v3 Turbo (Worker)"
         case .apple: "Apple Speech"
         case .openRouter(.scribeLive): "Scribe v3 Live"
         case .openRouter(.scribeRealtime): "Scribe v2 Realtime"
