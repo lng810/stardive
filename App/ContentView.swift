@@ -140,7 +140,7 @@ struct ModelPickers: View {
                 Divider()
                 LabeledContent {
                     Picker("Voice input", selection: $session.voiceChoice) {
-                        ForEach([VoiceChoice.automatic, .soniox, .apple], id: \.self) { choice in
+                        ForEach([VoiceChoice.automatic, .soniox, .turboWorker, .apple], id: \.self) { choice in
                             Text(choice.title).tag(choice)
                         }
                         Section("OpenRouter · Live (alpha)") {
@@ -183,6 +183,7 @@ struct ModelPickers: View {
         case .automatic: return "Automatic uses Soniox when a key is available, otherwise Apple Speech."
         case .apple: return "Apple Speech uses on-device recognition when available."
         case .soniox: return "Live transcription with your Soniox key."
+        case .turboWorker: return "Auto-fallback Whisper v3 Turbo via your Cloudflare Worker."
         case .openRouter(let model):
             return model.isLive
                 ? "Live audio goes to OpenRouter. Requires Realtime access and bills while connected."
