@@ -4,12 +4,18 @@ enum KeyProvider: String, CaseIterable {
     case gemini = "Gemini"
     case openRouter = "OpenRouter"
     case soniox = "Soniox"
+    
+case turboWorker = "Whisper Worker"
+
 
     var account: SecretStore.Name {
         switch self {
         case .gemini: .gemini
         case .openRouter: .openrouter
         case .soniox: .soniox
+            
+case .turboWorker: .turboWorker
+
         }
     }
 
@@ -18,6 +24,9 @@ enum KeyProvider: String, CaseIterable {
         case .gemini: URL(string: "https://aistudio.google.com/api-keys")!
         case .openRouter: URL(string: "https://openrouter.ai/settings/keys")!
         case .soniox: URL(string: "https://console.soniox.com/")!
+            
+case .turboWorker: URL(string: "https://spokenly-gemini-search.nglucas810.workers.dev/turbo/v1")!
+
         }
     }
 
@@ -33,6 +42,9 @@ enum KeyProvider: String, CaseIterable {
         case .gemini: endpoint = "https://generativelanguage.googleapis.com/v1beta/openai/models"
         case .openRouter: endpoint = "https://openrouter.ai/api/v1/key"
         case .soniox: endpoint = "https://api.soniox.com/v1/models"
+            
+case .turboWorker: endpoint = "https://spokenly-gemini-search.nglucas810.workers.dev/turbo/v1/models"
+
         }
         var request = URLRequest(url: URL(string: endpoint)!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
         request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
@@ -64,6 +76,9 @@ enum KeyProvider: String, CaseIterable {
             case .gemini: valid = json?["data"] is [[String: Any]]
             case .openRouter: valid = json?["data"] is [String: Any]
             case .soniox: valid = json?["models"] is [[String: Any]]
+                
+case .turboWorker: valid = json?["data"] is [[String: Any]]
+
             }
             return valid ? .accepted : .unavailable
         default: return .unavailable
