@@ -37,14 +37,14 @@ public struct AgentLoopConfig: Sendable {
     public var tapGatherPause: TimeInterval
 
     public init(
-        maxActions: Int = 25,
-        maxModelCalls: Int = 12,
+        maxActions: Int = 40,
+        maxModelCalls: Int = 20,
         confirmationSeconds: Int = 3,
         outcomePause: TimeInterval = 1.2,
         correctionWindow: TimeInterval = 5,
         glanceFreshness: TimeInterval = 0.7,
         settling: any ScreenSettling = ElementListSettling(),
-        startsWhileSpeaking: Bool = true,
+        startsWhileSpeaking: Bool = false,
         maxEarlyModelCalls: Int = 8,
         earlyLookLifetime: TimeInterval = 2,
         maxTapsTogether: Int = 8,
@@ -64,3 +64,4 @@ public struct AgentLoopConfig: Sendable {
         self.tapGatherPause = tapGatherPause
     }
 }
+
