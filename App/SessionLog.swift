@@ -32,6 +32,10 @@ final class SessionLog: @unchecked Sendable {
         lock.withLock { taps.removeAll() }
     }
 
+    func clearLines() {
+        lock.withLock { lines.removeAll() }
+    }
+
     /// Keep this separate from the debug log: that log can contain transcripts and typed text.
     func recordTap(_ action: Action, on screen: Observation) {
         let x: Double, y: Double, target: String
