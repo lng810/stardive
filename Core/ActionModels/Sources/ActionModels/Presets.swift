@@ -136,7 +136,7 @@ extension ChatCompletionsActionModel {
             apiKey: apiKey,
             model: modelID,
             name: modelID,
-            extraBody: ["max_tokens": 2000],
+            extraBody: ["max_tokens": 2000, "reasoning_effort": "low"],
             timeout: 15,
             coordinates: .normalized1000
         ))
