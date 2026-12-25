@@ -5,6 +5,9 @@ on:
   push:
     branches: [macos15-intel]
 
+permissions:
+  contents: write
+
 jobs:
   build-ipa:
     runs-on: macos-15-intel
@@ -61,3 +64,11 @@ jobs:
         with:
           name: Stardive-DirectGemini-unsigned
           path: Stardive.ipa
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0-build.${{ github.run_number }}
+          name: Stardive Direct Gemini (build ${{ github.run_number }})
+          make_latest: "true"
+          files: Stardive.ipa
