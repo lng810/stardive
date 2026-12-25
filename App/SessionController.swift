@@ -20,7 +20,7 @@ final class SessionController: ObservableObject {
         var description: String {
             switch self {
             case .microphoneDenied: "Microphone access was denied."
-            case .noModelKey: "Add an OpenRouter API key in Settings to start."
+            case .noModelKey: "Add a Gemini or OpenRouter API key in Settings to start."
             case .missingKey(let provider): "Missing \(provider) API key. Add it in Settings or choose another model."
             }
         }
@@ -231,12 +231,19 @@ final class SessionController: ObservableObject {
         }
         let primary: (any ActionModel)?
         let secondary: (any ActionModel)?
-        if let openRouter = SecretStore.get(.openrouter) {
-            let models = actionCatalog.actionModels(for: actionChoice, apiKey: openRouter)
+        let geminiKey = SecretStore.get(.gemini)
+        let openRouterKey = SecretStore.get(.openrouter)
+        let wantsGeminiModel = actionChoice.primaryID.hasPrefix("google/gemini-")
+        if let geminiKey, openRouterKey == nil || wantsGeminiModel {
+            let modelID = actionChoice == .automatic ? "gemini-2.5-flash" : actionChoice.primaryID
+            primary = RetryingActionModel(logged(.googleGemini(id: modelID, apiKey: geminiKey)))
+            secondary = nil
+        } else if let openRouterKey {
+            let models = actionCatalog.actionModels(for: actionChoice, apiKey: openRouterKey)
             primary = RetryingActionModel(logged(models.primary))
             secondary = models.fallback.map(logged)
         } else {
-            guard actionChoice == .automatic else { throw Failure.missingKey("OpenRouter") }
+            guard actionChoice == .automatic else { throw Failure.missingKey("Gemini or OpenRouter") }
             primary = SecretStore.get(.cerebras).map { RetryingActionModel(logged(.inkling(apiKey: $0))) }
             secondary = SecretStore.get(.gmi).map { logged(.terra(apiKey: $0)) }
         }

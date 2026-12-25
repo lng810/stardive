@@ -1,0 +1,56 @@
+name: Build Unsigned Stardive IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect Xcode & install XcodeGen
+        run: |
+          xcodebuild -version
+          ls -la /Applications/Xcode*.app || true
+          brew install xcodegen
+
+      - name: Generate Xcode project
+        run: |
+          SDK_VER=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "Detected iOS SDK: $SDK_VER"
+          xcodegen generate
+
+      - name: Build unsigned Stardive.app
+        run: |
+          SDK_VER=$(xcrun --sdk iphoneos --show-sdk-version)
+          xcodebuild \
+            -project Stardive.xcodeproj \
+            -scheme Stardive \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            IPHONEOS_DEPLOYMENT_TARGET="$SDK_VER" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            STARDIVE_BUNDLE_PREFIX=com.custom \
+            build
+
+      - name: Package Stardive.ipa
+        run: |
+          rm -rf Payload Stardive.ipa
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/Stardive.app Payload/Stardive.app
+          zip -qry Stardive.ipa Payload
+          ls -lh Stardive.ipa
+          ls -la Payload/Stardive.app/PlugIns || true
+
+      - name: Upload Stardive.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Stardive-DirectGemini-unsigned
+          path: Stardive.ipa

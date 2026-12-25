@@ -1,15 +1,24 @@
 import Foundation
 
 enum KeyProvider: String, CaseIterable {
+    case gemini = "Gemini"
     case openRouter = "OpenRouter"
     case soniox = "Soniox"
 
     var account: SecretStore.Name {
-        self == .openRouter ? .openrouter : .soniox
+        switch self {
+        case .gemini: .gemini
+        case .openRouter: .openrouter
+        case .soniox: .soniox
+        }
     }
 
     var dashboard: URL {
-        URL(string: self == .openRouter ? "https://openrouter.ai/settings/keys" : "https://console.soniox.com/")!
+        switch self {
+        case .gemini: URL(string: "https://aistudio.google.com/api-keys")!
+        case .openRouter: URL(string: "https://openrouter.ai/settings/keys")!
+        case .soniox: URL(string: "https://console.soniox.com/")!
+        }
     }
 
     static func cleaned(_ input: String) -> String? {
@@ -19,7 +28,12 @@ enum KeyProvider: String, CaseIterable {
     }
 
     func request(key: String) -> URLRequest {
-        let endpoint = self == .openRouter ? "https://openrouter.ai/api/v1/key" : "https://api.soniox.com/v1/models"
+        let endpoint: String
+        switch self {
+        case .gemini: endpoint = "https://generativelanguage.googleapis.com/v1beta/openai/models"
+        case .openRouter: endpoint = "https://openrouter.ai/api/v1/key"
+        case .soniox: endpoint = "https://api.soniox.com/v1/models"
+        }
         var request = URLRequest(url: URL(string: endpoint)!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
         request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         return request
@@ -45,7 +59,12 @@ enum KeyProvider: String, CaseIterable {
         case 429: return .limited
         case 200:
             let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-            let valid = self == .openRouter ? json?["data"] is [String: Any] : json?["models"] is [[String: Any]]
+            let valid: Bool
+            switch self {
+            case .gemini: valid = json?["data"] is [[String: Any]]
+            case .openRouter: valid = json?["data"] is [String: Any]
+            case .soniox: valid = json?["models"] is [[String: Any]]
+            }
             return valid ? .accepted : .unavailable
         default: return .unavailable
         }

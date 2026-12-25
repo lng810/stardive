@@ -128,6 +128,20 @@ extension ChatCompletionsActionModel {
         ))
     }
 
+    /// Direct Google AI Studio (Gemini) OpenAI-compatible endpoint. No OpenRouter fee.
+    public static func googleGemini(id: String = "gemini-2.5-flash", apiKey: String) -> ChatCompletionsActionModel {
+        let modelID = id.hasPrefix("google/") ? String(id.dropFirst("google/".count)) : id
+        return ChatCompletionsActionModel(Configuration(
+            endpoint: URL(string: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")!,
+            apiKey: apiKey,
+            model: modelID,
+            name: modelID,
+            extraBody: ["max_tokens": 2000],
+            timeout: 15,
+            coordinates: .normalized1000
+        ))
+    }
+
     /// google/gemini-3.5-flash-lite on GMI Cloud. It writes tap points as 0-1000 of the screen
     /// whatever the prompt says, so it is shown and read positions that way.
     public static func flashLite(apiKey: String) -> ChatCompletionsActionModel {
