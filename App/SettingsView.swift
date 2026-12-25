@@ -151,14 +151,14 @@ private struct ProviderRow: View {
             KeyEditor(provider: provider, saved: $saved)
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: provider == .gemini ? "sparkles" : (provider == .openRouter ? "arrow.triangle.branch" : "waveform"))
+                Image(systemName: provider == .gemini ? "sparkles" : (provider == .openRouter ? "arrow.triangle.branch" : (provider == .turboWorker ? "waveform.badge.mic" : "waveform")))
                     .font(.body.weight(.medium))
                     .foregroundStyle(.white)
                     .frame(width: 34, height: 34)
-                    .background(provider == .gemini ? Color.teal : (provider == .openRouter ? Color.blue : Color.indigo), in: .rect(cornerRadius: 9))
+                    .background(provider == .gemini ? Color.teal : (provider == .openRouter ? Color.blue : (provider == .turboWorker ? Color.purple : Color.indigo)), in: .rect(cornerRadius: 9))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(provider.rawValue)
-                    Text(provider == .gemini ? "Direct Gemini actions (no OpenRouter fee)" : (provider == .openRouter ? "Actions and voice input" : "Optional live transcription"))
+                    Text(provider == .gemini ? "Direct Gemini actions (no OpenRouter fee)" : (provider == .openRouter ? "Actions and voice input" : (provider == .turboWorker ? "Auto-fallback Whisper v3 Turbo worker" : "Optional live transcription")))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -232,7 +232,9 @@ private struct KeyEditor: View {
                          ? "Google AI Studio key used directly for Gemini actions with no OpenRouter fee."
                          : (provider == .openRouter
                             ? "OpenRouter powers actions and can also transcribe your voice."
-                            : "Soniox transcribes as you speak. Without a key, Automatic uses Apple Speech."))
+                            : (provider == .turboWorker
+                                ? "Bearer key for your spokenly-gemini-search Cloudflare Worker (/turbo/v1)."
+                                : "Soniox transcribes as you speak. Without a key, Automatic uses Apple Speech.")))
                 }
             }
 
