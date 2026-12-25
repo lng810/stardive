@@ -261,8 +261,10 @@ private struct KeyEditor: View {
             }
 
             Section {
-                Link(destination: provider.dashboard) {
-                    Label("Get API key from \(provider.rawValue)", systemImage: "arrow.up.right.square")
+                if let dashboard = provider.dashboard {
+                    Link(destination: dashboard) {
+                        Label("Get API key from \(provider.rawValue)", systemImage: "arrow.up.right.square")
+                    }
                 }
                 if !editing {
                     Button("Remove Key", role: .destructive) { confirmingRemoval = true }
